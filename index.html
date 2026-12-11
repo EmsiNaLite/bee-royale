@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b16">
+<title>BEE ROYALE — Gift Discovery</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#100b16;--panel:#1b1322;--panel2:#25182d;--gold:#f3c36d;--gold2:#ffe2a5;--purple:#b98ce5;--muted:#b9aabd;--line:#493252}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#4a2858 0,#1a1022 38%,var(--bg) 75%);color:#fff;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:980px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 12px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#ffe4a7,#a85c19);display:grid;place-items:center;font-size:25px;box-shadow:0 0 24px #f5b74b55}
+h1{font-size:21px;letter-spacing:.14em;color:var(--gold2);margin:0}.eyebrow{font-size:9px;letter-spacing:.2em;color:#c5b2d2}
+.status{font-size:10px;color:#e7d2ff;border:1px solid #76518b;border-radius:99px;padding:7px 10px;background:#25172f}
+.hero{background:linear-gradient(115deg,#29172f,#120d18 68%);border:1px solid #65466e;border-radius:23px;padding:22px;display:grid;grid-template-columns:1fr 180px;align-items:center;gap:12px;overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#f4b94b12;right:40px;top:-100px;filter:blur(10px)}
+.hero h2{font-size:clamp(27px,5vw,43px);line-height:1.04;margin:0 0 9px}.hero h2 span{color:var(--gold)}.hero p{margin:0;color:#c8b9d0;max-width:490px;font-size:13px}
+.hero img{width:100%;height:145px;object-fit:contain;filter:drop-shadow(0 0 20px #e9a54155);position:relative;z-index:1}
+.toolbar{display:flex;gap:9px;margin:18px 0 12px;flex-wrap:wrap}
+.search{flex:1;min-width:170px;background:#1c1423;border:1px solid var(--line);border-radius:12px;color:white;padding:11px 13px;outline:none}
+.search:focus{border-color:var(--gold)}
+.filter{background:#1c1423;border:1px solid var(--line);color:#e8d9ef;border-radius:12px;padding:10px 12px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.tab{white-space:nowrap;border:1px solid #493252;border-radius:99px;padding:7px 12px;color:#d3c2dc;background:#1b1322;font-size:12px}.tab.active{background:linear-gradient(110deg,#f3c36d,#bd782d);border-color:#f3c36d;color:#21140a;font-weight:800}
+.head{display:flex;align-items:end;justify-content:space-between;margin:14px 0 12px}.head h3{margin:0;font-size:18px}.head small{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:linear-gradient(155deg,#261a30,#15101b);border:1px solid #4a3554;border-radius:17px;padding:10px;min-width:0;transition:.18s;position:relative}
+.card:active{transform:scale(.98)}.card:hover{border-color:#b8894e;transform:translateY(-2px)}
+.art{height:135px;display:grid;place-items:center;background:radial-gradient(ellipse,#69411e55,transparent 70%);position:relative}
+.art img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 5px 12px #0009)}
+.fav{position:absolute;right:3px;top:3px;border:1px solid #63466f;background:#21162a;color:#f8d9a0;border-radius:50%;width:29px;height:29px;font-size:15px}
+.card h4{margin:4px 0 3px;font-size:13px}.desc{color:#b9aabd;font-size:10px;min-height:28px}.meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:4px}.rarity{font-size:9px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}.inspect{font-size:10px;color:#d9c5e5}
+.empty{display:none;text-align:center;padding:32px;color:var(--muted)}
+.bottom{border-top:1px solid #3d2b48;margin-top:24px;padding-top:14px;color:#9e8ea8;font-size:10px;text-align:center}
+.overlay{position:fixed;inset:0;background:#050309e8;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.overlay.show{display:flex}
+.modal{width:min(430px,100%);background:linear-gradient(145deg,#2b1a35,#120d18);border:1px solid #9066a0;border-radius:23px;padding:18px;text-align:center;position:relative;box-shadow:0 22px 90px #000c}
+.close{position:absolute;right:12px;top:10px;border:0;border-radius:50%;width:32px;height:32px;background:#412c4b;color:white;font-size:21px}
+.modal-art{height:230px;display:grid;place-items:center}.modal-art img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 24px #e6a64266)}
+.tag{display:inline-block;color:var(--gold);border:1px solid #8b6338;border-radius:99px;padding:5px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.modal h3{color:var(--gold2);font-size:24px;margin:9px 0 5px}.modal p{color:#cbbbd3;font-size:13px}
+.primary{border:0;border-radius:12px;padding:11px 17px;background:linear-gradient(110deg,#f5cf7d,#b86b25);font-weight:800;color:#241406}
+.reveal{animation:glow .8s ease-in-out infinite alternate}@keyframes glow{to{transform:scale(1.07);filter:drop-shadow(0 0 34px #ffd27c) brightness(1.2)}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr 125px;padding:18px}.hero img{height:120px}}
+@media(max-width:520px){.app{padding-left:13px;padding-right:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.art{height:130px}.hero{grid-template-columns:1fr}.hero img{display:none}.status{display:none}.top{padding-top:16px}.head small{max-width:120px;text-align:right}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="mark">🐝</div><div><h1>BEE ROYALE</h1><div class="eyebrow">GIFT DISCOVERY CONCEPT</div></div></div>
+ <div class="status">INDEPENDENT DEMO</div>
+</header>
+<section class="hero">
+ <div><h2>Discover your<br><span>royal favourite.</span></h2><p>Explore a collectible-inspired world of golden honey, royal details and tiny bee treasures. Tap a gift to preview its story.</p></div>
+ <img src="assets/gift_1.webp" alt="Royal Bee gift concept">
+</section>
+<div class="toolbar"><input class="search" id="search" placeholder="Search gifts…" aria-label="Search gifts"><button class="filter" id="favourites">♡ Favourites</button></div>
+<nav class="tabs" aria-label="Gift categories"><button class="tab active" data-cat="All">All gifts</button><button class="tab" data-cat="Royal">Royal</button><button class="tab" data-cat="Honey">Honey</button><button class="tab" data-cat="Jewellery">Jewellery</button><button class="tab" data-cat="Nature">Nature</button></nav>
+<div class="head"><h3 id="listTitle">The collection</h3><small id="count">10 concepts</small></div>
+<section class="grid" id="grid"></section><div class="empty" id="empty">No gifts found. Try another search.</div>
+<div class="bottom">Independent concept prototype · Not an official Telegram product · No payments, wallet access or real gift transfers</div>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Gift details">
+ <div class="modal"><button class="close" id="close" aria-label="Close">×</button><div class="modal-art"><img id="modalImg" src="" alt=""></div><span class="tag" id="modalRarity"></span><h3 id="modalTitle"></h3><p id="modalDesc"></p><button class="primary" id="reveal">✨ Reveal gift</button><p id="revealText" aria-live="polite"></p></div>
+</div>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#100b16');tg.setBackgroundColor('#100b16')}catch(e){}}
+const gifts=[
+ {name:'Royal Bee',desc:'A crowned bee glowing above a delicate flower.',rarity:'Legendary',cat:'Royal',img:1},
+ {name:'Honey Guardian',desc:'A golden honeycomb guarded by a tiny bee.',rarity:'Epic',cat:'Honey',img:2},
+ {name:'Bee Pendant',desc:'A hexagonal pendant with the collection emblem.',rarity:'Rare',cat:'Jewellery',img:3},
+ {name:'Amber Rose',desc:'A rose sculpted from luminous amber.',rarity:'Epic',cat:'Nature',img:4},
+ {name:'Royal Crown',desc:'A royal crown with honey-gold gemstones.',rarity:'Legendary',cat:'Royal',img:5},
+ {name:'Glass Garden',desc:'A tiny bee garden protected under glass.',rarity:'Rare',cat:'Nature',img:6},
+ {name:'Honey Heart',desc:'A heart formed from glowing honeycomb cells.',rarity:'Epic',cat:'Honey',img:7},
+ {name:'Golden Drizzle',desc:'A honey dipper with a flowing golden trail.',rarity:'Rare',cat:'Honey',img:8},
+ {name:'Amber Crystal',desc:'A faceted amber crystal with a visiting bee.',rarity:'Epic',cat:'Jewellery',img:9},
+ {name:'Honey Blossom',desc:'Honeycomb cells surrounded by delicate blossoms.',rarity:'Rare',cat:'Nature',img:10}
+,
+ {name:'Amethyst Crown',desc:'A royal crown set with glowing purple gemstones.',rarity:'Legendary',cat:'Royal',img:11},
+ {name:'Telegram Royal Gift',desc:'A dark gift box marked with a golden paper-plane emblem.',rarity:'Epic',cat:'Royal',img:12},
+ {name:'Crowned Honeycomb',desc:'A glowing honeycomb crowned with golden light.',rarity:'Legendary',cat:'Honey',img:13},
+ {name:'Royal Beewing',desc:'A crowned bee with luminous violet wings.',rarity:'Legendary',cat:'Nature',img:14},
+ {name:'Royal Throne',desc:'A purple velvet throne framed in golden ornaments.',rarity:'Legendary',cat:'Royal',img:15},
+ {name:'Golden Fortune',desc:'A royal money bag filled with golden coins.',rarity:'Epic',cat:'Royal',img:16},
+ {name:'Amethyst Heart',desc:'A faceted purple heart surrounded by golden light.',rarity:'Epic',cat:'Jewellery',img:17},
+ {name:'Telegram Fortune',desc:'A stack of golden coins bearing a paper-plane emblem.',rarity:'Epic',cat:'Royal',img:18},
+ {name:'Royal Honey Jar',desc:'A glass jar filled with glowing amber honey.',rarity:'Rare',cat:'Honey',img:19},
+ {name:'Golden Star',desc:'A radiant golden star with a royal crown.',rarity:'Rare',cat:'Royal',img:20},
+ {name:'Royal Diamond',desc:'A large purple diamond with a golden crown.',rarity:'Legendary',cat:'Jewellery',img:21},
+ {name:'Telegram Keepsake',desc:'A ribboned gift box with a golden paper-plane emblem.',rarity:'Epic',cat:'Royal',img:22},
+ {name:'Bee Empress Crown',desc:'An ornate crown decorated with a tiny bee.',rarity:'Legendary',cat:'Royal',img:23},
+ {name:'Heart of Gold',desc:'A heart-shaped keepsake tied with a golden bow.',rarity:'Epic',cat:'Jewellery',img:24},
+ {name:'Violet Rose Bouquet',desc:'A bouquet of deep violet roses with golden accents.',rarity:'Epic',cat:'Nature',img:25},
+ {name:'Honey Bee Royal',desc:'A tiny crowned bee resting in a honey pot.',rarity:'Legendary',cat:'Nature',img:26},
+ {name:'Crystal Treasure',desc:'An open treasure chest filled with purple crystals.',rarity:'Legendary',cat:'Royal',img:27},
+ {name:'Imperial Crown',desc:'A golden crown with amethyst details.',rarity:'Legendary',cat:'Royal',img:28},
+ {name:'Crystal Telegram Box',desc:'A glowing gift box filled with violet crystals.',rarity:'Epic',cat:'Royal',img:29},
+ {name:'Royal Scroll',desc:'A royal scroll sealed with a crown and emblem.',rarity:'Rare',cat:'Royal',img:30},
+ {name:'Golden Bee Gift',desc:'A dark gift box decorated with a golden bee.',rarity:'Epic',cat:'Nature',img:31},
+ {name:'Amethyst Elixir',desc:'A glowing purple heart-shaped keepsake in a glass vial.',rarity:'Epic',cat:'Jewellery',img:32},
+ {name:'Winged Telegram Crest',desc:'A golden winged crest with a paper-plane emblem.',rarity:'Legendary',cat:'Royal',img:33},
+ {name:'Imperial Amethyst Crown',desc:'A richly decorated crown with purple gemstones.',rarity:'Legendary',cat:'Royal',img:34},
+ {name:'Golden Hourglass',desc:'An ornate hourglass filled with glowing golden sand.',rarity:'Rare',cat:'Royal',img:35}
+];
+let category='All',onlyFav=false,favs=new Set(),selected=null;
+const grid=document.querySelector('#grid'),overlay=document.querySelector('#overlay');
+function render(){
+ const q=document.querySelector('#search').value.trim().toLowerCase();
+ const list=gifts.filter(g=>(category==='All'||g.cat===category)&&(!onlyFav||favs.has(g.name))&&(!q||(g.name+' '+g.desc+' '+g.cat).toLowerCase().includes(q)));
+ grid.innerHTML='';
+ list.forEach(g=>{
+  const c=document.createElement('article');c.className='card';
+  c.innerHTML=`<div class="art"><img src="assets/gift_${g.img}.webp" alt="${g.name}"><button class="fav" aria-label="Toggle favourite">${favs.has(g.name)?'♥':'♡'}</button></div><h4>${g.name}</h4><div class="desc">${g.desc}</div><div class="meta"><span class="rarity">${g.rarity}</span><span class="inspect">PREVIEW ↗</span></div>`;
+  c.querySelector('.art img').addEventListener('click',()=>openGift(g));
+  c.querySelector('h4').addEventListener('click',()=>openGift(g));
+  c.querySelector('.inspect').addEventListener('click',()=>openGift(g));
+  c.querySelector('.fav').addEventListener('click',e=>{e.stopPropagation();favs.has(g.name)?favs.delete(g.name):favs.add(g.name);render()});
+  grid.appendChild(c);
+ });
+ document.querySelector('#count').textContent=list.length+' concepts';
+ document.querySelector('#empty').style.display=list.length?'none':'block';
+ document.querySelector('#listTitle').textContent=onlyFav?'Your favourites':'The collection';
+}
+function openGift(g){
+ selected=g;document.querySelector('#modalImg').src=`assets/gift_${g.img}.webp`;
+ document.querySelector('#modalTitle').textContent=g.name;
+ document.querySelector('#modalDesc').textContent=g.desc;
+ document.querySelector('#modalRarity').textContent=g.rarity+' · concept rarity';
+ document.querySelector('#revealText').textContent='';
+ document.querySelector('#modalImg').classList.remove('reveal');
+ overlay.classList.add('show');
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat;onlyFav=false;document.querySelector('#favourites').textContent='♡ Favourites';render()}));
+document.querySelector('#search').addEventListener('input',render);
+document.querySelector('#favourites').addEventListener('click',()=>{onlyFav=!onlyFav;document.querySelector('#favourites').textContent=onlyFav?'♥ Favourites':'♡ Favourites';render()});
+document.querySelector('#close').onclick=()=>overlay.classList.remove('show');
+overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.remove('show')});
+document.querySelector('#reveal').onclick=()=>{const img=document.querySelector('#modalImg');img.classList.remove('reveal');void img.offsetWidth;img.classList.add('reveal');document.querySelector('#revealText').textContent='✨ Gift preview revealed — '+selected.name+'. This is a visual concept only.'};
+render();
+</script>
+</body></html>
